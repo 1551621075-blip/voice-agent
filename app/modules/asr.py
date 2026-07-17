@@ -87,5 +87,14 @@ def transcribe(audio_path: str, hint_lang: Optional[str] = None) -> Transcript:
 
     from faster_whisper import WhisperModel
     model = WhisperModel(cfg.local_asr_model, device="auto", compute_type="auto")
-    segments_iter, info = model.transcribe(audio_path, language=hint_lang, vad_filter=True)
+    # vad_filter requires onnxruntime; on older macOS the prebuilt onnxruntime
+    # wheels are unavailable, so we try VAD and fall back to non-VAD if the
+    # onnxruntime import path is broken.
+    try:
+        segments_iter, info = model.transcribe(
+            audio_path, language=hint_lang, vad_filter=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[asr] VAD unavailable ({e}); running without VAD")
+        segments_iter, info = model.transcribe(
+            audio_path, language=hint_lang, vad_filter=False)
     return build_transcript_from_faster_whisper(segments_iter, info)

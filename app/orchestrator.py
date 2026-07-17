@@ -7,9 +7,9 @@ import re
 from datetime import datetime
 from typing import Protocol
 
-from app.config import Config, get_config
+from app.config import Config, get_config, resolve_provider
 from app.models import AnalysisReport, Keyword, ReportMeta
-from app.llm.client import GeminiLLM, LLMClient
+from app.llm.client import GeminiLLM, LLMClient, LlamaCppLLM
 from app.modules import asr as asr_module
 from app.modules.aggregator import aggregate
 from app.modules.lang import detect_lang
@@ -92,7 +92,16 @@ async def analyze_with_deps(
 async def analyze(audio_path: str, keywords_raw: str,
                   cfg: Config | None = None) -> AnalysisReport:
     cfg = cfg or get_config()
-    llm = GeminiLLM(api_key=cfg.gemini_api_key, model=cfg.llm_model)
+    provider = resolve_provider(cfg)
+    if provider == "gemini":
+        llm: LLMClient = GeminiLLM(api_key=cfg.gemini_api_key, model=cfg.llm_model)
+        llm_model_name = cfg.llm_model
+        concurrency = cfg.concurrency
+    else:
+        llm = LlamaCppLLM(repo_id=cfg.llama_repo_id, filename=cfg.llama_filename,
+                          n_ctx=cfg.llama_n_ctx, n_gpu_layers=cfg.llama_n_gpu_layers)
+        llm_model_name = f"llama.cpp:{cfg.llama_filename}"
+        concurrency = 1  # local single-tenant
 
     class _RealASR:
         def transcribe(self, path, hint_lang=None):
@@ -101,10 +110,11 @@ async def analyze(audio_path: str, keywords_raw: str,
     return await analyze_with_deps(
         audio_path=audio_path, keywords_raw=keywords_raw,
         asr=_RealASR(), llm=llm,
-        batch_size=cfg.batch_size, concurrency=cfg.concurrency,
+        batch_size=cfg.batch_size, concurrency=concurrency,
         max_edit_distance=cfg.max_edit_distance,
         enable_recall=cfg.enable_recall,
         confidence_threshold=cfg.semantic_confidence_threshold,
         max_keywords=cfg.max_keywords,
-        asr_model_name=cfg.asr_model, llm_model_name=cfg.llm_model,
+        asr_model_name=(cfg.asr_model if cfg.groq_api_key else f"faster-whisper:{cfg.local_asr_model}"),
+        llm_model_name=llm_model_name,
     )

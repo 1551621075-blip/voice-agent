@@ -15,10 +15,43 @@ from app.modules.normalizer import normalize
 from app.modules.recall import recall_top_segments
 
 
-def _verify_quote(quote: str, seg: Segment) -> bool:
-    """Quote must appear as a substring in the segment (normalized)."""
-    q = normalize(quote)
-    return bool(q) and q in seg.text_normalized
+def _verify_quote(quote: str, seg: Segment,
+                  transcript: Transcript | None = None) -> bool:
+    """Quote must appear as a (fuzzy) substring in the referenced segment or,
+    as a fallback, anywhere in the full transcript. LLMs (especially small
+    local ones) often quote a very close paraphrase or omit punctuation, so
+    strict equality is too tight. We use:
+      1. strip any leading '[seg_idx | start-end]' meta prefix the LLM copied
+      2. exact normalized substring in the named segment
+      3. exact normalized substring anywhere in the full transcript
+      4. fuzzy (edit distance <= 15% of length) substring in the transcript
+    """
+    import re as _re
+    # 1. Strip a leading '[N | S-E]' the LLM may have copied from our prompt.
+    cleaned = _re.sub(r"^\s*\[\s*\d+\s*\|\s*[\d.\-]+\s*\]\s*", "", quote or "")
+    q = normalize(cleaned)
+    if not q:
+        return False
+    if q in seg.text_normalized:
+        return True
+    if transcript is not None:
+        haystack = transcript.full_text_normalized
+        if q in haystack:
+            return True
+        # Fuzzy fallback: allow up to ~15% edit distance across a sliding window.
+        if len(q) >= 6:
+            from rapidfuzz.distance import Levenshtein
+            allowed = max(2, len(q) // 6)
+            L = len(q)
+            for wlen in (L, L - 1, L + 1, L + 2):
+                if wlen < 1 or wlen > len(haystack):
+                    continue
+                for start in range(0, len(haystack) - wlen + 1):
+                    span = haystack[start:start + wlen]
+                    d = Levenshtein.distance(q, span, score_cutoff=allowed)
+                    if d <= allowed:
+                        return True
+    return False
 
 
 async def _run_batch(
@@ -60,7 +93,7 @@ async def _run_batch(
             quote = ev.get("quote", "")
             reason = ev.get("reason", "")
             seg = by_seg.get(seg_idx)
-            if seg is None or not _verify_quote(quote, seg):
+            if seg is None or not _verify_quote(quote, seg, transcript):
                 continue
             verified.append(Evidence(
                 seg_idx=seg_idx, start_sec=seg.start, end_sec=seg.end,

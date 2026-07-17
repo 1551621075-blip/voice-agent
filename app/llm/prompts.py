@@ -18,20 +18,23 @@ Rules:
    even in another language or different words.
 2. SEMANTIC, NOT LITERAL: Exact wording is NOT required. Paraphrases,
    synonyms, and indirect references count.
-3. CONSERVATIVE: If the transcript only vaguely alludes to the concept
-   without clear reference, mark as NOT mentioned. When in doubt, prefer
-   "not mentioned".
-4. EVIDENCE-REQUIRED: For every "mentioned=true" decision, quote the exact
+3. DIRECT MATCH: If the keyword (or a translation) appears in the transcript
+   verbatim or with only minor wording differences, mentioned=true with
+   confidence >= 0.9. Do NOT be conservative in this case.
+4. CONSERVATIVE ONLY ON AMBIGUOUS ALLUSIONS: If the transcript only vaguely
+   alludes to the concept without any clear reference, mark as NOT mentioned.
+5. EVIDENCE-REQUIRED: For every "mentioned=true" decision, quote the exact
    span from the transcript (verbatim, in the ORIGINAL language) and give a
    one-sentence reason in English.
-5. CONFIDENCE: 0.9+ = clear direct mention; 0.7-0.9 = paraphrase; 0.5-0.7 =
-   indirect but recognizable; <0.5 = do NOT mark as mentioned.
-6. NO HALLUCINATION: Never invent quotes. If you cannot find a verbatim
+6. CONFIDENCE: 0.9+ = clear direct mention (including verbatim); 0.7-0.9 =
+   paraphrase; 0.5-0.7 = indirect but recognizable; <0.5 = do NOT mark as
+   mentioned.
+7. NO HALLUCINATION: Never invent quotes. If you cannot find a verbatim
    quote in the transcript, set mentioned=false.
-7. NEGATION IS STILL MENTION: A negated discussion of the concept
+8. NEGATION IS STILL MENTION: A negated discussion of the concept
    (e.g. "we do NOT offer discounts") still counts as mentioned — the topic
    was discussed. Downstream systems handle positive/negative framing.
-8. PARTIAL OVERLAP: A keyword like "苹果手机" is NOT mentioned by "苹果"
+9. PARTIAL OVERLAP: A keyword like "苹果手机" is NOT mentioned by "苹果"
    alone, unless context clearly disambiguates to the same concept.
 
 Output STRICT JSON matching the provided schema. No prose outside JSON.

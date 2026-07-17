@@ -20,9 +20,13 @@ CASE = Path("tests/data/cases/case_02_en_training")
 def _skip_reason() -> str | None:
     if not (CASE / "audio.mp3").exists():
         return "audio not generated; run scripts.gen_test_audio"
-    if not os.getenv("GEMINI_API_KEY"):
-        return "GEMINI_API_KEY not set"
-    return None
+    if os.getenv("GEMINI_API_KEY"):
+        return None
+    try:
+        import llama_cpp  # noqa: F401
+        return None
+    except ImportError:
+        return "no LLM available: set GEMINI_API_KEY or pip install llama-cpp-python"
 
 
 @pytest.mark.skipif(_skip_reason() is not None, reason=_skip_reason() or "")
