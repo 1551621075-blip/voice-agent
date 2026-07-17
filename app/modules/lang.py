@@ -56,6 +56,10 @@ def detect_lang(text: str, default: str = "en") -> str:
     hint = _script_hint(text)
     if hint is not None:
         return hint
+    # langdetect is unreliable on short ASCII (e.g. "shipping" -> "tl").
+    # For any pure-ASCII text without a stronger script signal, default to English.
+    if text.isascii():
+        return "en"
     try:
         code = detect(text).lower()
     except Exception:

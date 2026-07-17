@@ -20,3 +20,9 @@ def test_dominant_lang_mixed():
 
 def test_dominant_lang_empty_defaults_en():
     assert dominant_lang([]) == "en"
+
+
+def test_short_ascii_defaults_to_en():
+    # langdetect misclassifies short ASCII as tl/other; we override.
+    assert detect_lang("shipping") == "en"
+    assert detect_lang("refund") == "en"

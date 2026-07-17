@@ -23,14 +23,6 @@ class ASRProtocol(Protocol):
     def transcribe(self, path: str, hint_lang: str | None = None): ...
 
 
-def _guess_kw_lang(text: str) -> str:
-    """langdetect is flaky on very short ASCII inputs (e.g. "shipping" -> "tl").
-    Default ASCII-only inputs to English; fall back to detect_lang otherwise."""
-    if text.isascii():
-        return "en"
-    return detect_lang(text)
-
-
 def parse_keywords_raw(raw: str, *, max_keywords: int = 100) -> list[Keyword]:
     """Split on newlines and commas. Trim. Dedup preserving order."""
     parts = re.split(r"[,\n]+", raw or "")
@@ -43,7 +35,7 @@ def parse_keywords_raw(raw: str, *, max_keywords: int = 100) -> list[Keyword]:
         seen.add(p)
         result.append(Keyword(idx=len(result), raw=p,
                               normalized=normalize(p),
-                              lang=_guess_kw_lang(p)))
+                              lang=detect_lang(p)))
     if len(result) > max_keywords:
         raise ValueError(f"Too many keywords: {len(result)} > {max_keywords}")
     return result
