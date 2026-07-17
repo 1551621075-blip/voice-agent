@@ -1,0 +1,14 @@
+{
+  "keywords": [
+    {"idx": 0, "raw": "退款政策",   "precision_expected": true,  "semantic_expected": true,  "notes": "直接命中"},
+    {"idx": 1, "raw": "免费试用",   "precision_expected": true,  "semantic_expected": true,  "notes": "直接命中"},
+    {"idx": 2, "raw": "折扣",       "precision_expected": true,  "semantic_expected": true,  "notes": "『企业客户还能享受折扣』"},
+    {"idx": 3, "raw": "赠品",       "precision_expected": true,  "semantic_expected": true,  "notes": "否定语境仍算提及"},
+    {"idx": 4, "raw": "数据安全",   "precision_expected": true,  "semantic_expected": true,  "notes": "如果 ASR 分词切割不同可能失败"},
+    {"idx": 5, "raw": "区块链",     "precision_expected": false, "semantic_expected": false, "notes": "完全未提及"},
+    {"idx": 6, "raw": "年度促销",   "precision_expected": true,  "semantic_expected": true,  "notes": "『不提供任何形式的年度促销』"},
+    {"idx": 7, "raw": "全额退款",   "precision_expected": true,  "semantic_expected": true,  "notes": "直接命中"},
+    {"idx": 8, "raw": "加密方案",   "precision_expected": true,  "semantic_expected": true,  "notes": "直接命中"},
+    {"idx": 9, "raw": "企业客户",   "precision_expected": true,  "semantic_expected": true,  "notes": "直接命中"}
+  ]
+}

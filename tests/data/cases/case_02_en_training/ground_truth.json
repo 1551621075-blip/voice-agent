@@ -1,0 +1,14 @@
+{
+  "keywords": [
+    {"idx": 0, "raw": "refund policy",         "precision_expected": true,  "semantic_expected": true},
+    {"idx": 1, "raw": "free trial",            "precision_expected": true,  "semantic_expected": true},
+    {"idx": 2, "raw": "encryption",            "precision_expected": true,  "semantic_expected": true},
+    {"idx": 3, "raw": "blockchain",            "precision_expected": false, "semantic_expected": false},
+    {"idx": 4, "raw": "promotional gifts",     "precision_expected": true,  "semantic_expected": true, "notes": "negation still counts"},
+    {"idx": 5, "raw": "onboarding training",   "precision_expected": true,  "semantic_expected": true},
+    {"idx": 6, "raw": "customer expectations", "precision_expected": true,  "semantic_expected": true},
+    {"idx": 7, "raw": "annual discount",       "precision_expected": false, "semantic_expected": false, "notes": "only 'year-end promotional gifts' — different concept"},
+    {"idx": 8, "raw": "user data",             "precision_expected": true,  "semantic_expected": true},
+    {"idx": 9, "raw": "one month",             "precision_expected": true,  "semantic_expected": true}
+  ]
+}
