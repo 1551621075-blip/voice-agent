@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+tests/data/cases/*/audio.mp3
+tests/data/cases/*/audio.wav
+.cache/
+node_modules/

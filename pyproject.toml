@@ -1,0 +1,11 @@
+[project]
+name = "voice-keyword-analyzer"
+version = "0.1.0"
+description = "Analyze whether a voice recording touches on given keywords, by literal match and semantic mention."
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
