@@ -1,9 +1,5 @@
 # Voice Keyword Analyzer · 技术逻辑与产品设计
 
-> 从产品定义到工程实现的完整设计文档。适合作为技术方案评审、面试作品讲解、或后续团队入职材料使用。
-
----
-
 ## 目录
 
 1. [问题定义与设计目标](#1-问题定义与设计目标)
@@ -919,21 +915,6 @@ LOCAL_ASR_MODEL=small          # tiny | base | small | medium | large-v3
 3. **实时反馈**（销售通话中实时提醒漏讲）
 4. **多轮对话分析**（问答对匹配）
 5. **模型微调服务**（企业上传数据微调私有模型）
-
----
-
-## 10. 附录：关键设计决策 Timeline
-
-| 时间点 | 决策 | 触发 | 结果 |
-|---|---|---|---|
-| Day 1 | 用双指标而不是单指标 | 分析准确率 vs 成本 tradeoff | 精准触达用规则引擎（免费）+ 语义提及用 LLM（分批+召回） |
-| Day 1 | 引证 quote 强制回验 | 反 LLM 幻觉 | 3 重防线，实测 hallucination 100% 拦截 |
-| Day 2 | 语言检测加 Unicode script hint | 发现 langdetect 把中文识别为韩语 | 短文本准确率 100% |
-| Day 2 | 短 ASCII 默认英文 | 发现 "shipping" 被识别为塔加洛语 | 集中在 `detect_lang` 修复，一处覆盖全流水线 |
-| Day 3 | gradio 4.44 → 5.x | 与 google-genai 依赖冲突不可解 | UI 代码零改动通过升级 |
-| Day 3 | 本地方案 Ollama → MLX → llama.cpp | Ollama 下载慢、MLX 需 macOS 13.5 | llama-cpp-python 纯 pip 通过 |
-| Day 3 | 本地模式 prompt 调优 | Qwen 3B 过度保守，直接命中都判 false | 拆分 CONSERVATIVE 规则，加 DIRECT MATCH，F1 0.00→0.93 |
-| Day 3 | quote 回验加 fuzzy + 剥前缀 | 小模型爱把 `[N \| S-E]` 前缀复制回来 | F1 0.77→0.93+ |
 
 ---
 
